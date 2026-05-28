@@ -1,0 +1,84 @@
+<div class="st-asg-settings">
+    <div class="inline-drawer">
+        <div class="inline-drawer-toggle inline-drawer-header">
+            <b>Action Suggestions · 极昼</b>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+        </div>
+        <div class="inline-drawer-content">
+
+            <div class="st-asg-hint">
+                AI 正文回复完成后,自动调用主连接生成 6 个行动选项,以「极昼」面板形式追加到该消息底部。
+            </div>
+
+            <div class="st-asg-settings-row">
+                <label class="checkbox_label" for="st_asg_enabled">
+                    <input id="st_asg_enabled" type="checkbox" />
+                    <span>启用插件</span>
+                </label>
+            </div>
+
+            <div class="st-asg-settings-row">
+                <label class="checkbox_label" for="st_asg_auto">
+                    <input id="st_asg_auto" type="checkbox" />
+                    <span>自动触发(关闭则只能通过面板按钮手动生成)</span>
+                </label>
+            </div>
+
+            <div class="st-asg-settings-row">
+                <label class="checkbox_label" for="st_asg_suppress">
+                    <input id="st_asg_suppress" type="checkbox" />
+                    <span>抑制预设自带的旧极昼面板(避免重复)</span>
+                </label>
+            </div>
+            <div class="st-asg-hint">
+                百家饭等预设里附带「[梁元]-选项美化-极昼」正则脚本,会把 AI 输出的
+                <code>&lt;suggestions&gt;</code> 替换成另一个面板。开启此项会移除同消息内的旧面板。
+                如果你想保留预设面板,关掉此选项;更彻底的方式是在 ST 顶栏「魔棒 → 正则」中
+                直接禁用相关脚本。
+            </div>
+
+            <div class="st-asg-settings-row">
+                <label for="st_asg_count">选项数量</label>
+                <input id="st_asg_count" type="number" min="1" max="10" step="1"
+                       class="text_pole" style="width: 80px;" />
+            </div>
+
+            <div class="st-asg-settings-row">
+                <label for="st_asg_context">上下文消息数</label>
+                <input id="st_asg_context" type="number" min="1" max="20" step="1"
+                       class="text_pole" style="width: 80px;" />
+                <span class="st-asg-hint" style="margin:0;">从聊天历史抓最近 N 条作为上下文,默认 6</span>
+            </div>
+
+            <div class="st-asg-settings-row">
+                <label for="st_asg_click_action">点击选项后</label>
+                <select id="st_asg_click_action" class="text_pole" style="width: auto;">
+                    <option value="send">直接作为用户消息发送</option>
+                    <option value="input">填入输入框,等用户编辑后再发</option>
+                </select>
+            </div>
+
+            <div class="st-asg-settings-row" style="display:block;">
+                <label for="st_asg_template" style="display:block; margin-bottom:4px;">
+                    自定义系统提示模板
+                </label>
+                <div class="st-asg-hint">
+                    模板中可用占位符:<code>{{count}}</code> 选项数量。模板会作为
+                    <code>generateQuietPrompt</code> 的 quietPrompt 发送,LLM 看到的输入是当前聊天上下文 + 此模板。
+                </div>
+                <textarea id="st_asg_template" class="text_pole st-asg-template"></textarea>
+                <div class="st-asg-settings-row">
+                    <input id="st_asg_template_reset" type="button" class="menu_button" value="恢复默认模板" />
+                </div>
+            </div>
+
+            <hr style="opacity:0.2; margin:12px 0;" />
+
+            <div class="st-asg-settings-row">
+                <input id="st_asg_clear_current" type="button" class="menu_button"
+                       value="清除当前聊天所有已生成选项" />
+            </div>
+
+        </div>
+    </div>
+</div>

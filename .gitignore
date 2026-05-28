@@ -1,0 +1,19 @@
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary reference dumps
+_st_*_ref.js
+_*.js
+
+# Node (if anyone tries to add tooling later)
+node_modules/
+package-lock.json
+yarn.lock

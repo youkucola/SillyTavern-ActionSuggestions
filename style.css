@@ -1,0 +1,288 @@
+/* ========================================================================
+   Action Suggestions - 极昼面板样式
+   命名空间: .st-asg-*
+   参考自「[梁元]-选项美化-极昼」正则美化方案
+   ======================================================================== */
+
+.st-asg-wrapper {
+    font-family: '宋体', 'Segoe UI', Arial, sans-serif;
+    background: transparent;
+    padding: 6px 0;
+    margin: 8px 0 0 0;
+    display: block;
+    -webkit-tap-highlight-color: transparent;
+    --asg-bg-start: #0f131a;
+    --asg-bg-end: #2d2624;
+    --asg-text: #d0c8c4;
+    --asg-accent: #ffb77d;
+    --asg-shadow: #2d2624;
+}
+
+.st-asg-wrapper details.st-asg-collapsible {
+    width: 100%;
+    background: linear-gradient(180deg, var(--asg-bg-start) 0%, var(--asg-bg-end) 100%);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 183, 125, 0.15);
+    overflow: hidden;
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 1px rgba(255, 183, 125, 0.05),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+    position: relative;
+    transition: border-color 0.4s ease;
+}
+
+.st-asg-wrapper details.st-asg-collapsible:hover {
+    border-color: rgba(255, 183, 125, 0.3);
+}
+
+.st-asg-wrapper details.st-asg-collapsible > summary {
+    list-style: none;
+    outline: none;
+}
+
+.st-asg-wrapper details.st-asg-collapsible > summary::-webkit-details-marker {
+    display: none;
+}
+
+.st-asg-wrapper .st-asg-header {
+    position: relative;
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(20, 24, 30, 0.95), rgba(45, 38, 36, 0.9));
+    border-bottom: 1px solid rgba(255, 183, 125, 0.1);
+    transition: background 0.3s;
+    user-select: none;
+}
+
+.st-asg-wrapper .st-asg-header:hover {
+    background: linear-gradient(90deg, rgba(25, 30, 40, 0.95), rgba(55, 45, 40, 0.9));
+}
+
+.st-asg-wrapper .st-asg-logo,
+.st-asg-wrapper .st-asg-toggle {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.st-asg-wrapper .st-asg-title {
+    flex: 1;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    background: linear-gradient(to bottom, #fff0e0, #ffb77d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px rgba(255, 183, 125, 0.2);
+}
+
+.st-asg-wrapper .st-asg-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.st-asg-wrapper .st-asg-static-sun {
+    fill: #ffbd7a;
+    filter: drop-shadow(0 0 5px rgba(255, 140, 60, 0.5));
+}
+
+.st-asg-wrapper .st-asg-static-horizon {
+    fill: var(--asg-shadow);
+}
+
+.st-asg-wrapper .st-asg-sun-anim {
+    fill: #ffbd7a;
+    filter: drop-shadow(0 0 6px rgba(255, 140, 60, 0.5));
+    transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.6s ease;
+    transform-origin: center;
+}
+
+.st-asg-wrapper .st-asg-horizon-anim {
+    fill: var(--asg-shadow);
+    transition: transform 0.6s ease;
+}
+
+.st-asg-wrapper details.st-asg-collapsible[open] .st-asg-sun-anim {
+    transform: translateY(-5px);
+    fill: #ffe0b2;
+    filter: drop-shadow(0 0 10px rgba(255, 160, 80, 0.6));
+}
+
+.st-asg-wrapper details.st-asg-collapsible[open] .st-asg-horizon-anim {
+    transform: translateY(1px);
+}
+
+.st-asg-wrapper .st-asg-content {
+    background: rgba(10, 12, 16, 0.6);
+    padding: 12px;
+    animation: st-asg-fade-in 0.4s ease-out;
+}
+
+@keyframes st-asg-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.st-asg-wrapper .st-asg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.st-asg-wrapper .st-asg-btn {
+    display: flex;
+    align-items: flex-start;
+    background: linear-gradient(90deg, rgba(30, 34, 40, 0.6) 0%, rgba(50, 40, 38, 0.5) 100%);
+    border: 1px dashed rgba(255, 183, 125, 0.25);
+    border-radius: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.st-asg-wrapper .st-asg-btn:hover {
+    background: linear-gradient(90deg, rgba(40, 45, 55, 0.8) 0%, rgba(65, 50, 45, 0.7) 100%);
+    border-color: rgba(255, 183, 125, 0.6);
+    border-style: solid;
+    transform: translateX(2px);
+    box-shadow: 0 2px 10px rgba(255, 183, 125, 0.08);
+}
+
+.st-asg-wrapper .st-asg-btn.st-asg-disabled {
+    pointer-events: none;
+    opacity: 0.55;
+    filter: grayscale(0.4);
+}
+
+.st-asg-wrapper .st-asg-idx {
+    font-family: 'Times New Roman', serif;
+    font-style: italic;
+    color: #a89a8a;
+    margin-right: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+    transition: color 0.2s;
+    min-width: 18px;
+    font-size: 14px;
+}
+
+.st-asg-wrapper .st-asg-btn:hover .st-asg-idx {
+    color: #ffb77d;
+    text-shadow: 0 0 5px rgba(255, 183, 125, 0.4);
+}
+
+.st-asg-wrapper .st-asg-text {
+    color: var(--asg-text);
+    font-size: 13px;
+    line-height: 1.5;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    word-break: break-word;
+    flex: 1;
+}
+
+.st-asg-wrapper .st-asg-empty {
+    text-align: center;
+    padding: 15px;
+    color: #7a706b;
+    font-style: italic;
+    font-size: 12px;
+    border: 1px dotted rgba(120, 110, 100, 0.2);
+    border-radius: 6px;
+}
+
+.st-asg-wrapper .st-asg-loading {
+    text-align: center;
+    padding: 15px;
+    color: #ffb77d;
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.st-asg-wrapper .st-asg-loading::after {
+    content: '...';
+    display: inline-block;
+    width: 18px;
+    text-align: left;
+    animation: st-asg-dots 1.4s steps(4, end) infinite;
+}
+
+@keyframes st-asg-dots {
+    0%   { content: ''; }
+    25%  { content: '.'; }
+    50%  { content: '..'; }
+    75%  { content: '...'; }
+    100% { content: ''; }
+}
+
+.st-asg-wrapper .st-asg-toolbar {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #8a7a75;
+    font-size: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 183, 125, 0.05);
+    gap: 12px;
+}
+
+.st-asg-wrapper .st-asg-toolbar-btn {
+    cursor: pointer;
+    transition: color 0.2s;
+    user-select: none;
+}
+
+.st-asg-wrapper .st-asg-toolbar-btn:hover {
+    color: #ffce9e;
+}
+
+.st-asg-wrapper .st-asg-toolbar-btn.st-asg-busy {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* ========================================================================
+   设置面板内的样式(浅一些,跟 ST 设置区域协调)
+   ======================================================================== */
+
+.st-asg-settings .st-asg-settings-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 6px 0;
+    flex-wrap: wrap;
+}
+
+.st-asg-settings textarea.st-asg-template {
+    width: 100%;
+    min-height: 140px;
+    font-family: monospace;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.st-asg-settings .st-asg-hint {
+    color: #888;
+    font-size: 11px;
+    margin: 4px 0 8px 0;
+}

@@ -1,0 +1,14 @@
+{
+    "display_name": "Action Suggestions (极昼)",
+    "loading_order": 50,
+    "requires": [],
+    "optional": [],
+    "dependencies": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "youkucola",
+    "version": "1.0.0",
+    "homePage": "",
+    "auto_update": false,
+    "i18n": {}
+}
