@@ -38,7 +38,7 @@ const STORAGE_KEY = 'action_suggestions';   // 写入到 message.extra 的字段
 const MODULE_NAME = 'st_action_suggestions';
 
 const DEFAULT_TEMPLATE =
-`你是「行动建议助手」。下方是用户与角色之间的最近剧情对话。请根据剧情上下文,生成 {{count}} 个用户(玩家)接下来可以采取的行动选项。
+`你是「行动建议助手」。下方是用户与角色之间的最近剧情对话。请根据剧情上下文,从 {{perspective_name}} 的视角和行动出发,生成 {{count}} 个用户(玩家)接下来可以采取的行动选项。
 
 ## 格式硬性要求(违反即视为失败)
 - 严格输出 {{count}} 行,每行格式必须是:"序号. 行为类别丨具体描述。"
@@ -65,6 +65,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
     auto: true,
     count: 6,
+    perspective_name: '',
     click_action: 'send',     // 'send' | 'input'
     template: DEFAULT_TEMPLATE,
     context_messages: 6,      // 从聊天历史里抓多少条作为上下文
@@ -180,8 +181,10 @@ function sanitizeMessageContent(text) {
  * @returns {Promise<Array>} 解析后的选项数组,失败返回空数组
  */
 async function requestSuggestions(settings) {
+    const perspectiveName = String(settings.perspective_name || '').trim() || '可乐';
     const tmpl = (settings.template || DEFAULT_TEMPLATE)
-        .replaceAll('{{count}}', String(settings.count));
+        .replaceAll('{{count}}', String(settings.count))
+        .replaceAll('{{perspective_name}}', perspectiveName);
 
     // 抓取最近的聊天上下文,清洗后塞进 prompt
     const ctxMessages = buildContextMessages(settings.context_messages || 6)
@@ -715,6 +718,7 @@ async function injectSettingsPanel() {
     const $suppress = $('#st_asg_suppress');
     const $count = $('#st_asg_count');
     const $context = $('#st_asg_context');
+    const $perspectiveName = $('#st_asg_perspective_name');
     const $click = $('#st_asg_click_action');
     const $template = $('#st_asg_template');
     const $reset = $('#st_asg_template_reset');
@@ -725,6 +729,7 @@ async function injectSettingsPanel() {
     $suppress.prop('checked', !!settings.suppress_legacy_panels);
     $count.val(settings.count);
     $context.val(settings.context_messages);
+    $perspectiveName.val(settings.perspective_name);
     $click.val(settings.click_action);
     $template.val(settings.template);
 
@@ -758,6 +763,10 @@ async function injectSettingsPanel() {
         if (isNaN(v) || v < 1) v = 1;
         if (v > 20) v = 20;
         settings.context_messages = v;
+        saveSettingsDebounced();
+    });
+    $perspectiveName.on('input change', () => {
+        settings.perspective_name = $perspectiveName.val();
         saveSettingsDebounced();
     });
     $click.on('change', () => {

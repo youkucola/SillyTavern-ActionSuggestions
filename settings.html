@@ -51,6 +51,13 @@
             </div>
 
             <div class="st-asg-settings-row">
+                <label for="st_asg_perspective_name">视角名称</label>
+                <input id="st_asg_perspective_name" type="text" class="text_pole" placeholder="可乐"
+                       style="width: 160px;" />
+                <span class="st-asg-hint" style="margin:0;">不填默认使用可乐,模板中可用 <code>{{perspective_name}}</code></span>
+            </div>
+
+            <div class="st-asg-settings-row">
                 <label for="st_asg_click_action">点击选项后</label>
                 <select id="st_asg_click_action" class="text_pole" style="width: auto;">
                     <option value="send">直接作为用户消息发送</option>
@@ -63,8 +70,8 @@
                     自定义系统提示模板
                 </label>
                 <div class="st-asg-hint">
-                    模板中可用占位符:<code>{{count}}</code> 选项数量。模板会作为
-                    <code>generateQuietPrompt</code> 的 quietPrompt 发送,LLM 看到的输入是当前聊天上下文 + 此模板。
+                    模板中可用占位符:<code>{{count}}</code> 选项数量,<code>{{perspective_name}}</code> 视角名称。生成时会把
+                    当前聊天上下文 + 此模板作为最后一条用户消息发送。
                 </div>
                 <textarea id="st_asg_template" class="text_pole st-asg-template"></textarea>
                 <div class="st-asg-settings-row">
