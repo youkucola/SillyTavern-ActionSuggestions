@@ -66,6 +66,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     auto: true,
     count: 6,
     perspective_name: '',
+    perspective_names: {},
     click_action: 'send',     // 'send' | 'input'
     template: DEFAULT_TEMPLATE,
     context_messages: 6,      // 从聊天历史里抓多少条作为上下文
@@ -83,10 +84,64 @@ function getSettings() {
     // 兼容旧版本: 补齐缺失字段
     for (const k of Object.keys(DEFAULT_SETTINGS)) {
         if (!Object.hasOwn(extension_settings[MODULE_NAME], k)) {
-            extension_settings[MODULE_NAME][k] = DEFAULT_SETTINGS[k];
+            extension_settings[MODULE_NAME][k] = structuredClone(DEFAULT_SETTINGS[k]);
         }
     }
+    ensurePerspectiveNames(extension_settings[MODULE_NAME]);
     return extension_settings[MODULE_NAME];
+}
+
+function ensurePerspectiveNames(settings) {
+    if (!settings || Object.prototype.toString.call(settings.perspective_names) !== '[object Object]') {
+        settings.perspective_names = {};
+    }
+    return settings.perspective_names;
+}
+
+function getCurrentPerspectiveKey() {
+    let ctx;
+    try {
+        ctx = getContext?.();
+    } catch (_) {
+        return null;
+    }
+    if (!ctx) return null;
+
+    const { characterId, characters, groupId } = ctx;
+    const character = Array.isArray(characters) && characterId !== undefined && characterId !== null
+        ? characters[characterId]
+        : null;
+
+    if (groupId) return `group:${groupId}`;
+    if (character?.avatar) return `char:${character.avatar}`;
+    if (character?.name) return `char-name:${character.name}`;
+    if (characterId !== undefined && characterId !== null) return `char-id:${characterId}`;
+    return null;
+}
+
+function getCurrentPerspectiveName(settings) {
+    const names = ensurePerspectiveNames(settings);
+    const key = getCurrentPerspectiveKey();
+    if (key && Object.hasOwn(names, key)) {
+        return String(names[key] ?? '');
+    }
+    return String(settings?.perspective_name ?? '');
+}
+
+function setCurrentPerspectiveName(value, settings) {
+    const names = ensurePerspectiveNames(settings);
+    const key = getCurrentPerspectiveKey();
+    if (key) {
+        names[key] = String(value ?? '');
+    } else {
+        settings.perspective_name = String(value ?? '');
+    }
+}
+
+function refreshPerspectiveNameInput() {
+    const $input = $('#st_asg_perspective_name');
+    if (!$input.length) return;
+    $input.val(getCurrentPerspectiveName(getSettings()));
 }
 
 // =============================================================================
@@ -181,7 +236,7 @@ function sanitizeMessageContent(text) {
  * @returns {Promise<Array>} 解析后的选项数组,失败返回空数组
  */
 async function requestSuggestions(settings) {
-    const perspectiveName = String(settings.perspective_name || '').trim() || '可乐';
+    const perspectiveName = getCurrentPerspectiveName(settings).trim() || '可乐';
     const tmpl = (settings.template || DEFAULT_TEMPLATE)
         .replaceAll('{{count}}', String(settings.count))
         .replaceAll('{{perspective_name}}', perspectiveName);
@@ -611,6 +666,7 @@ function onUserMessageRendered(mesId) {
 function onChatChanged() {
     lastChatId = getCurrentChatId();
     pendingGenForMesId = null;
+    refreshPerspectiveNameInput();
     // 切换 chat 后,ST 会通过 redisplayChat 批量渲染消息,但**不会**为每条消息
     // 发 CHARACTER_MESSAGE_RENDERED。改用 CHAT_LOADED / MORE_MESSAGES_LOADED 来恢复面板。
 }
@@ -662,7 +718,10 @@ function restoreAllPanels() {
 function onChatLoaded() {
     // ST 内部 await getChatResult() 后 emit,DOM 此时基本已就绪。
     // 仍延迟一拍,确保 redisplayChat 的 newMessageElements 已 append 到 chatElement。
-    setTimeout(restoreAllPanels, 80);
+    setTimeout(() => {
+        restoreAllPanels();
+        refreshPerspectiveNameInput();
+    }, 80);
 }
 
 function onMoreMessagesLoaded() {
@@ -729,7 +788,7 @@ async function injectSettingsPanel() {
     $suppress.prop('checked', !!settings.suppress_legacy_panels);
     $count.val(settings.count);
     $context.val(settings.context_messages);
-    $perspectiveName.val(settings.perspective_name);
+    $perspectiveName.val(getCurrentPerspectiveName(settings));
     $click.val(settings.click_action);
     $template.val(settings.template);
 
@@ -766,7 +825,7 @@ async function injectSettingsPanel() {
         saveSettingsDebounced();
     });
     $perspectiveName.on('input change', () => {
-        settings.perspective_name = $perspectiveName.val();
+        setCurrentPerspectiveName($perspectiveName.val(), settings);
         saveSettingsDebounced();
     });
     $click.on('change', () => {
