@@ -513,24 +513,24 @@ function getCurrentChatId() {
 }
 
 async function generateForMessage(mesId, { force = false } = {}) {
-    if (isFetching) return;
+    if (isFetching) return false;
     const settings = getSettings();
-    if (!settings.enabled) return;
+    if (!settings.enabled) return false;
 
     const msg = getMessage(mesId);
-    if (!msg) return;
-    if (msg.is_user || msg.is_system) return;
+    if (!msg) return false;
+    if (msg.is_user || msg.is_system) return false;
 
     // 已存在且非强制 → 跳过
     if (!force && readSuggestions(mesId)?.items?.length) {
-        return;
+        return false;
     }
 
     // 等到 ST 不再处于生成态(防御性检查,正常流程下走到这里时应已结束)
     if (isGenerating?.()) {
         // 排队等下一次 GENERATION_ENDED
         pendingGenForMesId = mesId;
-        return;
+        return false;
     }
 
     // 显示 loading
@@ -550,17 +550,17 @@ async function generateForMessage(mesId, { force = false } = {}) {
 
     // 期间用户切换了聊天 → 丢弃结果
     if (getCurrentChatId() !== startChatId) {
-        return;
+        return false;
     }
 
     // 期间用户删除了消息 → 丢弃
     if (!getMessage(mesId)) {
-        return;
+        return false;
     }
 
     if (items.length === 0) {
         attachPanelToMessage(mesId, buildPanelHtml([], { empty: true }));
-        return;
+        return false;
     }
 
     writeSuggestions(mesId, {
@@ -569,6 +569,7 @@ async function generateForMessage(mesId, { force = false } = {}) {
         ts: Date.now(),
     });
     attachPanelToMessage(mesId, buildPanelHtml(items));
+    return true;
 }
 
 async function regenerateForMessage(mesId, $btn) {
@@ -577,6 +578,48 @@ async function regenerateForMessage(mesId, $btn) {
     deleteSuggestions(mesId);
     await generateForMessage(mesId, { force: true });
     if ($btn) $btn.removeClass('st-asg-busy');
+}
+
+function findLastAiMessageIndex() {
+    if (!Array.isArray(chat) || chat.length === 0) return null;
+    for (let i = chat.length - 1; i >= 0; i--) {
+        const msg = chat[i];
+        if (!msg || msg.is_user || msg.is_system) continue;
+        return i;
+    }
+    return null;
+}
+
+async function generateForLastAiMessage($btn) {
+    if (isFetching) {
+        try { toastr?.info?.('行动面板正在生成中'); } catch (_) {}
+        return;
+    }
+
+    const lastAiIndex = findLastAiMessageIndex();
+    if (lastAiIndex === null) {
+        try { toastr?.warning?.('当前聊天中没有可生成行动面板的 AI 消息'); } catch (_) {}
+        return;
+    }
+
+    if ($btn) {
+        $btn.prop('disabled', true).addClass('st-asg-busy');
+    }
+
+    try {
+        deleteSuggestions(lastAiIndex);
+        const generated = await generateForMessage(lastAiIndex, { force: true });
+        if (!generated) {
+            try { toastr?.warning?.('未生成可用的行动面板，请稍后重试'); } catch (_) {}
+        }
+    } catch (err) {
+        console.error('[ActionSuggestions] generateForLastAiMessage failed:', err);
+        try { toastr?.error?.('行动面板生成失败:' + (err?.message || err)); } catch (_) {}
+    } finally {
+        if ($btn) {
+            $btn.prop('disabled', false).removeClass('st-asg-busy');
+        }
+    }
 }
 
 // =============================================================================
@@ -857,6 +900,23 @@ async function injectSettingsPanel() {
     });
 }
 
+function injectChatGenerateButton() {
+    if ($('#st_asg_chat_generate_last').length) return;
+
+    const $sendForm = $('#send_form');
+    if (!$sendForm.length) return;
+
+    const $bar = $('<div class="st-asg-chat-generate-bar"></div>');
+    const $btn = $('<button type="button" id="st_asg_chat_generate_last" class="menu_button st-asg-chat-generate-btn"></button>')
+        .text('为最后一楼生成行动面板')
+        .on('click', async function () {
+            await generateForLastAiMessage($(this));
+        });
+
+    $bar.append($btn);
+    $sendForm.prepend($bar);
+}
+
 // =============================================================================
 // 启动
 // =============================================================================
@@ -868,6 +928,7 @@ jQuery(async () => {
     // 注入设置 UI
     try {
         await injectSettingsPanel();
+        injectChatGenerateButton();
     } catch (err) {
         console.error('[ActionSuggestions] inject settings failed:', err);
     }
@@ -888,7 +949,10 @@ jQuery(async () => {
     eventSource.on(event_types.MESSAGE_DELETED, onMessageDeleted);
 
     // 初次加载页面时,聊天可能已经渲染好了,补一次恢复
-    eventSource.on(event_types.APP_READY, () => setTimeout(restoreAllPanels, 200));
+    eventSource.on(event_types.APP_READY, () => setTimeout(() => {
+        injectChatGenerateButton();
+        restoreAllPanels();
+    }, 200));
 
     console.log('[ActionSuggestions] loaded, version 1.0.3');
 });

@@ -261,6 +261,19 @@
     opacity: 0.5;
 }
 
+.st-asg-chat-generate-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.st-asg-chat-generate-btn.st-asg-busy,
+.st-asg-chat-generate-btn:disabled {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
 /* ========================================================================
    设置面板内的样式(浅一些,跟 ST 设置区域协调)
    ======================================================================== */
